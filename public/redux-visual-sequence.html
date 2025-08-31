@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Schéma Visuel Redux - Séquence Interactive</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+            overflow-x: auto;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .sequence-container {
+            position: relative;
+            padding: 30px 20px;
+            max-width: 100%;
+            overflow: hidden;
+        }
+
+        .actors-row {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 40px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .actor {
+            text-align: center;
+            position: relative;
+        }
+
+        .actor-box {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            min-width: 150px;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .actor-box.user { background: linear-gradient(135deg, #e74c3c, #c0392b); }
+        .actor-box.component { background: linear-gradient(135deg, #f39c12, #e67e22); }
+        .actor-box.action { background: linear-gradient(135deg, #9b59b6, #8e44ad); }
+        .actor-box.store { background: linear-gradient(135deg, #27ae60, #229954); }
+        .actor-box.reducer { background: linear-gradient(135deg, #34495e, #2c3e50); }
+
+        .actor-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+
+        .actor-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .lifeline {
+            position: absolute;
+            width: 3px;
+            background: linear-gradient(to bottom, #bdc3c7, #95a5a6);
+            top: 80px;
+            height: 500px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1;
+        }
+
+        .sequence-steps {
+            position: relative;
+            margin-top: 60px;
+            height: 600px;
+            max-width: 100%;
+        }
+
+        .step {
+            position: absolute;
+            left: 0;
+            right: 0;
+            opacity: 0;
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            transform: translateY(0);
+            pointer-events: none;
+        }
+
+        .step.active {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: all;
+            z-index: 10;
+        }
+
+        .step.completed {
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+
+        .step.next {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .arrow-container {
+            position: absolute;
+            top: -50px;
+            left: 0;
+            right: 0;
+            height: 40px;
+            z-index: 10;
+        }
+
+        .arrow-line {
+            position: absolute;
+            height: 4px;
+            background: #3498db;
+            top: 20px;
+            opacity: 1;
+        }
+
+        .arrow-head {
+            position: absolute;
+            width: 0;
+            height: 0;
+            border-left: 12px solid #3498db;
+            border-top: 2px solid transparent;
+            border-bottom: 2px solid transparent;
+            top: 20px;
+            margin-top: -2px;
+            opacity: 1;
+        }
+
+        .arrow-head.reverse {
+            border-left: none;
+            border-right: 12px solid #e74c3c;
+        }
+
+        .arrow-line.reverse {
+            background: #e74c3c;
+        }
+
+        @keyframes drawLine {
+            0% { 
+                width: 0;
+            }
+            100% { 
+                width: 100%;
+            }
+        }
+
+        @keyframes showArrowHead {
+            0% { 
+                opacity: 0;
+                transform: scale(0);
+            }
+            100% { 
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .actor-dot {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: #f39c12;
+            border-radius: 50%;
+            top: 18px;
+            left: -4px;
+            opacity: 1;
+            z-index: 6;
+        }
+
+        @keyframes pulseDot {
+            0%, 100% { 
+                transform: scale(1);
+                opacity: 0.8;
+            }
+            50% { 
+                transform: scale(1.5);
+                opacity: 1;
+            }
+        }
+
+        .step-explanation {
+            background: white;
+            border: 2px solid #3498db;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 80px auto 20px auto;
+            max-width: 800px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            position: relative;
+            opacity: 1;
+        }
+
+
+        .step-number {
+            position: absolute;
+            top: -15px;
+            left: 30px;
+            background: #e74c3c;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .step-title {
+            color: #2c3e50;
+            font-size: 1.4rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            padding-left: 20px;
+        }
+
+        .step-description {
+            color: #555;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .code-block {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            border-left: 5px solid #3498db;
+            margin: 15px 0;
+            overflow-x: auto;
+        }
+
+        .highlight-box {
+            background: linear-gradient(135deg, #fff3cd, #ffeaa7);
+            border: 2px solid #f39c12;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+            color: #856404;
+            font-weight: 500;
+        }
+
+        .controls {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 15px;
+            z-index: 1000;
+        }
+
+        .control-btn {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+        }
+
+        .control-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .control-btn:disabled {
+            background: #95a5a6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .control-btn.play { background: linear-gradient(135deg, #27ae60, #229954); }
+        .control-btn.reset { background: linear-gradient(135deg, #e74c3c, #c0392b); }
+
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #3498db, #9b59b6);
+            transition: width 0.3s ease;
+            z-index: 1001;
+        }
+
+        .actor-highlight {
+            position: absolute;
+            top: -8px;
+            left: -8px;
+            right: -8px;
+            bottom: -8px;
+            border: 4px solid #f39c12;
+            border-radius: 20px;
+            opacity: 0;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 20px rgba(243, 156, 18, 0.5);
+        }
+
+        .actor-highlight.active {
+            opacity: 1;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { 
+                opacity: 0.7; 
+                transform: scale(1);
+                border-color: #f39c12;
+            }
+            50% { 
+                opacity: 1; 
+                transform: scale(1.08);
+                border-color: #e67e22;
+                box-shadow: 0 0 30px rgba(243, 156, 18, 0.8);
+            }
+        }
+
+        .actor-box.highlighted {
+            transform: scale(1.1);
+            box-shadow: 0 8px 30px rgba(243, 156, 18, 0.4);
+        }
+
+        .back-links {
+            text-align: center;
+            padding: 30px;
+            background: #f8f9fa;
+        }
+
+        .back-link {
+            display: inline-block;
+            background: #3498db;
+            color: white;
+            padding: 12px 25px;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: bold;
+            margin: 0 10px;
+            transition: all 0.3s;
+        }
+
+        .back-link:hover {
+            background: #2980b9;
+            transform: scale(1.05);
+        }
+
+        @media (max-width: 768px) {
+            .actors-row {
+                flex-wrap: wrap;
+                gap: 20px;
+            }
+            
+            .actor-box {
+                min-width: 120px;
+                padding: 15px;
+                font-size: 0.9rem;
+            }
+            
+            .controls {
+                flex-wrap: wrap;
+            }
+            
+            .control-btn {
+                padding: 12px 20px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="progress-bar" id="progressBar"></div>
+    
+    <div class="container">
+        <div class="header">
+            <h1>🎬 Schéma Visuel Redux</h1>
+            <p>Séquence Interactive: De l'Action au Re-render</p>
+        </div>
+
+        <div class="sequence-container">
+            <!-- Acteurs -->
+            <div class="actors-row">
+                <div class="actor" data-actor="user">
+                    <div class="actor-box user">
+                        <div class="actor-icon">👤</div>
+                        <div>Utilisateur</div>
+                    </div>
+                    <div class="lifeline"></div>
+                    <div class="actor-highlight" id="user-highlight"></div>
+                </div>
+
+                <div class="actor" data-actor="component">
+                    <div class="actor-box component">
+                        <div class="actor-icon">⚛️</div>
+                        <div>Composant<br>React</div>
+                    </div>
+                    <div class="lifeline"></div>
+                    <div class="actor-highlight" id="component-highlight"></div>
+                </div>
+
+                <div class="actor" data-actor="action">
+                    <div class="actor-box action">
+                        <div class="actor-icon">⚡</div>
+                        <div>Action<br>Creator</div>
+                    </div>
+                    <div class="lifeline"></div>
+                    <div class="actor-highlight" id="action-highlight"></div>
+                </div>
+
+                <div class="actor" data-actor="store">
+                    <div class="actor-box store">
+                        <div class="actor-icon">🏪</div>
+                        <div>Store<br>Redux</div>
+                    </div>
+                    <div class="lifeline"></div>
+                    <div class="actor-highlight" id="store-highlight"></div>
+                </div>
+
+                <div class="actor" data-actor="reducer">
+                    <div class="actor-box reducer">
+                        <div class="actor-icon">🔄</div>
+                        <div>Reducer</div>
+                    </div>
+                    <div class="lifeline"></div>
+                    <div class="actor-highlight" id="reducer-highlight"></div>
+                </div>
+            </div>
+
+            <!-- Étapes de séquence -->
+            <div class="sequence-steps">
+                <!-- Étape 1 -->
+                <div class="step" data-step="1">
+                    <div class="arrow-container">
+                        <div class="actor-dot" style="left: 10%;"></div>
+                        <div class="arrow-line" style="left: 10%; width: 20%;"></div>
+                        <div class="arrow-head" style="left: 30%; top: -2px;"></div>
+                        <div class="actor-dot" style="left: 30%;"></div>
+                    </div>
+                    <div class="step-explanation">
+                        <div class="step-number">1</div>
+                        <div class="step-title">👤 Clic Utilisateur</div>
+                        <div class="step-description">
+                            L'utilisateur clique sur le bouton "❤️ Add to Favorites" dans l'interface
+                        </div>
+                        <div class="code-block">
+// Dans le composant MovieCard.js
+&lt;button onClick={handleAddFavorite}&gt;
+  ❤️ Add to Favorites
+&lt;/button&gt;
+                        </div>
+                        <div class="highlight-box">
+                            🎯 L'événement click déclenche la fonction handleAddFavorite
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Étape 2 -->
+                <div class="step" data-step="2">
+                    <div class="arrow-container">
+                        <div class="actor-dot" style="left: 30%;"></div>
+                    </div>
+                    <div class="step-explanation">
+                        <div class="step-number">2</div>
+                        <div class="step-title">⚛️ Handler du Composant</div>
+                        <div class="step-description">
+                            Le composant React exécute la fonction handleAddFavorite
+                        </div>
+                        <div class="code-block">
+const handleAddFavorite = () => {
+  // Appel de dispatch avec action creator
+  dispatch(addToFavorites(movie));
+};
+                        </div>
+                        <div class="highlight-box">
+                            ⚡ Le composant prépare l'appel à dispatch()
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Étape 3 -->
+                <div class="step" data-step="3">
+                    <div class="arrow-container">
+                        <div class="actor-dot" style="left: 30%;"></div>
+                        <div class="arrow-line" style="left: 30%; width: 20%;"></div>
+                        <div class="arrow-head" style="left: 50%; top: -2px;"></div>
+                        <div class="actor-dot" style="left: 50%;"></div>
+                    </div>
+                    <div class="step-explanation">
+                        <div class="step-number">3</div>
+                        <div class="step-title">⚡ Exécution Action Creator</div>
+                        <div class="step-description">
+                            JavaScript exécute addToFavorites(movie) qui retourne un objet action
+                        </div>
+                        <div class="code-block">
+// 1. JavaScript appelle la fonction
+addToFavorites(movie)
+
+// 2. La fonction retourne un objet:
+{
+  type: 'ADD_TO_FAVORITES',
+  payload: {
+    id: 1,
+    title: 'Batman Begins',
+    poster_path: '...',
+    vote_average: 8.2
+  }
+}
+                        </div>
+                        <div class="highlight-box">
+                            ⚠️ L'action creator ne fait QUE créer un objet ! Il n'envoie rien au store.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Étape 4 -->
+                <div class="step" data-step="4">
+                    <div class="arrow-container">
+                        <div class="actor-dot" style="left: 50%;"></div>
+                        <div class="arrow-line" style="left: 50%; width: 20%;"></div>
+                        <div class="arrow-head" style="left: 70%; top: -2px;"></div>
+                        <div class="actor-dot" style="left: 70%;"></div>
+                    </div>
+                    <div class="step-explanation">
+                        <div class="step-number">4</div>
+                        <div class="step-title">📡 Dispatch vers Store</div>
+                        <div class="step-description">
+                            dispatch() prend l'objet action retourné et l'envoie au store Redux
+                        </div>
+                        <div class="code-block">
+// dispatch() reçoit l'objet et l'envoie
+dispatch({
+  type: 'ADD_TO_FAVORITES',
+  payload: { id: 1, title: 'Batman Begins', ... }
+});
+
+// Equivalent à:
+store.dispatch(actionObject);
+                        </div>
+                        <div class="highlight-box">
+                            🚀 Maintenant l'action entre dans le système Redux !
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Étape 5 -->
+                <div class="step" data-step="5">
+                    <div class="arrow-container">
+                        <div class="actor-dot" style="left: 70%;"></div>
+                        <div class="arrow-line" style="left: 70%; width: 20%;"></div>
+                        <div class="arrow-head" style="left: 90%; top: -2px;"></div>
+                        <div class="actor-dot" style="left: 90%;"></div>
+                    </div>
+                    <div class="step-explanation">
+                        <div class="step-number">5</div>
+                        <div class="step-title">🏪 Store vers Reducer</div>
+                        <div class="step-description">
+                            Le store Redux envoie l'action au reducer pour traitement
+                        </div>
+                        <div class="code-block">
+// Le store appelle le reducer:
+const newState = movieReducer(currentState, action);
+
+// Avec:
+// currentState = { movies: [...], favorites: [] }
+// action = { type: 'ADD_TO_FAVORITES', payload: movie }
+                        </div>
+                        <div class="highlight-box">
+                            🔄 Le reducer va maintenant traiter l'action et modifier l'état
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Étape 6 -->
+                <div class="step" data-step="6">
+                    <div class="arrow-container">
+                        <div class="actor-dot" style="left: 90%;"></div>
+                    </div>
+                    <div class="step-explanation">
+                        <div class="step-number">6</div>
+                        <div class="step-title">🔄 Traitement Reducer</div>
+                        <div class="step-description">
+                            Le reducer traite l'action avec switch/case et crée un nouvel état
+                        </div>
+                        <div class="code-block">
+switch (action.type) {
+  case 'ADD_TO_FAVORITES':
+    const exists = state.favorites.find(fav => fav.id === action.payload.id);
+    if (exists) return state;
+    
+    return {
+      ...state,
+      favorites: [...state.favorites, action.payload]
+    };
+}
+                        </div>
+                        <div class="highlight-box">
+                            💾 Un NOUVEL objet state est créé (immutabilité respectée)
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Étape 7 -->
+                <div class="step" data-step="7">
+                    <div class="arrow-container">
+                        <div class="actor-dot" style="left: 90%;"></div>
+                        <div class="arrow-line reverse" style="left: 70%; width: 20%;"></div>
+                        <div class="arrow-head reverse" style="left: 70%; top: -2px;"></div>
+                        <div class="actor-dot" style="left: 70%;"></div>
+                    </div>
+                    <div class="step-explanation">
+                        <div class="step-number">7</div>
+                        <div class="step-title">💾 Nouvel État</div>
+                        <div class="step-description">
+                            Le reducer retourne le nouvel état au store
+                        </div>
+                        <div class="code-block">
+// État AVANT:
+{ 
+  movies: [...],
+  favorites: [] // Liste vide
+}
+
+// État APRÈS:
+{ 
+  movies: [...],
+  favorites: [{ id: 1, title: 'Batman Begins', ... }] // Film ajouté !
+}
+                        </div>
+                        <div class="highlight-box">
+                            ✅ Le state a maintenant le film dans les favoris !
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Étape 8 -->
+                <div class="step" data-step="8">
+                    <div class="arrow-container">
+                        <div class="actor-dot" style="left: 70%;"></div>
+                        <div class="arrow-line reverse" style="left: 30%; width: 40%;"></div>
+                        <div class="arrow-head reverse" style="left: 30%; top: -2px;"></div>
+                        <div class="actor-dot" style="left: 30%;"></div>
+                    </div>
+                    <div class="step-explanation">
+                        <div class="step-number">8</div>
+                        <div class="step-title">🔔 Notification Components</div>
+                        <div class="step-description">
+                            Le store notifie tous les composants React abonnés du changement d'état
+                        </div>
+                        <div class="code-block">
+// React-Redux détecte le changement
+// Tous les useSelector() sont re-évalués
+
+const favorites = useSelector(selectFavorites);
+// selectFavorites(newState) !== selectFavorites(oldState)
+// → Composant doit re-render
+                        </div>
+                        <div class="highlight-box">
+                            📡 React-Redux compare automatiquement ancien vs nouvel état
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Étape 9 -->
+                <div class="step" data-step="9">
+                    <div class="arrow-container">
+                        <div class="actor-dot" style="left: 30%;"></div>
+                        <div class="arrow-line reverse" style="left: 10%; width: 20%;"></div>
+                        <div class="arrow-head reverse" style="left: 10%; top: -2px;"></div>
+                        <div class="actor-dot" style="left: 10%;"></div>
+                    </div>
+                    <div class="step-explanation">
+                        <div class="step-number">9</div>
+                        <div class="step-title">🎨 Re-render UI</div>
+                        <div class="step-description">
+                            Les composants qui utilisent les données modifiées se re-rendent
+                        </div>
+                        <div class="code-block">
+// MovieCard: Bouton devient "❤️ Remove from Favorites"
+// Favorites: Liste maintenant contient le nouveau film
+// App: Compteur "My Favorites (1)"
+
+// L'utilisateur voit les changements immédiatement !
+                        </div>
+                        <div class="highlight-box">
+                            🎉 L'interface utilisateur est mise à jour - le cycle est terminé !
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="back-links">
+            <a href="/redux-slides.html" class="back-link">📚 Présentation Redux</a>
+            <a href="/redux-sequence-diagram.html" class="back-link">📊 Diagramme Détaillé</a>
+            <a href="/" class="back-link">🎬 Application Movies</a>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button class="control-btn" id="prevBtn">⬅️ Précédent</button>
+        <button class="control-btn play" id="playBtn">▶️ Jouer</button>
+        <button class="control-btn" id="nextBtn">Suivant ➡️</button>
+        <button class="control-btn reset" id="resetBtn">🔄 Reset</button>
+    </div>
+
+    <script>
+        let currentStep = 0;
+        const totalSteps = 9;
+        let isPlaying = false;
+        let playInterval;
+
+        const steps = document.querySelectorAll('.step');
+        const progressBar = document.getElementById('progressBar');
+        const playBtn = document.getElementById('playBtn');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const resetBtn = document.getElementById('resetBtn');
+
+        function updateProgress() {
+            const progress = (currentStep / totalSteps) * 100;
+            progressBar.style.width = progress + '%';
+        }
+
+        function highlightActor(actorName) {
+            // Remove all highlights
+            document.querySelectorAll('.actor-highlight').forEach(h => h.classList.remove('active'));
+            document.querySelectorAll('.actor-box').forEach(box => box.classList.remove('highlighted'));
+            
+            // Add highlight to current actor
+            const highlight = document.getElementById(actorName + '-highlight');
+            const actorBox = document.querySelector(`[data-actor="${actorName}"] .actor-box`);
+            
+            if (highlight) {
+                highlight.classList.add('active');
+            }
+            if (actorBox) {
+                actorBox.classList.add('highlighted');
+            }
+        }
+
+        // Removed createPulseEffect - now using actor-dot animations
+
+        function showStep(stepNumber) {
+            // Reset all steps
+            steps.forEach((step, index) => {
+                step.classList.remove('active', 'completed', 'next');
+                
+                if (index < stepNumber - 1) {
+                    step.classList.add('completed');
+                } else if (index === stepNumber - 1) {
+                    step.classList.add('active');
+                } else if (index === stepNumber) {
+                    step.classList.add('next');
+                }
+
+                // Show arrows for current step only - no animations
+                const arrowContainer = step.querySelector('.arrow-container');
+                if (arrowContainer) {
+                    const dots = arrowContainer.querySelectorAll('.actor-dot');
+                    const lines = arrowContainer.querySelectorAll('.arrow-line');
+                    const heads = arrowContainer.querySelectorAll('.arrow-head');
+                    
+                    if (index === stepNumber - 1) {
+                        // Show arrows for current step
+                        arrowContainer.style.display = 'block';
+                    } else {
+                        // Hide arrows for other steps
+                        arrowContainer.style.display = 'none';
+                    }
+                }
+
+                // Show/hide explanations
+                const explanation = step.querySelector('.step-explanation');
+                if (explanation) {
+                    if (index === stepNumber - 1) {
+                        explanation.style.display = 'block';
+                    } else {
+                        explanation.style.display = 'none';
+                    }
+                }
+            });
+
+            // No auto-scroll - keep everything visible
+
+            // Highlight relevant actor
+            const actorMap = {
+                1: 'user',
+                2: 'component',
+                3: 'action',
+                4: 'store',
+                5: 'store',
+                6: 'reducer',
+                7: 'reducer',
+                8: 'store',
+                9: 'component'
+            };
+
+            if (stepNumber > 0) {
+                highlightActor(actorMap[stepNumber]);
+            }
+
+            updateProgress();
+            updateButtons();
+        }
+
+        function updateButtons() {
+            prevBtn.disabled = currentStep === 0;
+            nextBtn.disabled = currentStep === totalSteps;
+            
+            if (isPlaying) {
+                playBtn.innerHTML = '⏸️ Pause';
+                playBtn.classList.add('pause');
+            } else {
+                playBtn.innerHTML = '▶️ Jouer';
+                playBtn.classList.remove('pause');
+            }
+        }
+
+        function nextStep() {
+            if (currentStep < totalSteps) {
+                currentStep++;
+                showStep(currentStep);
+            } else {
+                stopPlay();
+            }
+        }
+
+        function prevStep() {
+            if (currentStep > 0) {
+                currentStep--;
+                showStep(currentStep);
+            }
+        }
+
+        function startPlay() {
+            if (currentStep === totalSteps) {
+                currentStep = 0;
+            }
+            isPlaying = true;
+            playInterval = setInterval(nextStep, 4000); // Increased timing for better viewing
+            updateButtons();
+        }
+
+        function stopPlay() {
+            isPlaying = false;
+            clearInterval(playInterval);
+            updateButtons();
+        }
+
+        function reset() {
+            stopPlay();
+            currentStep = 0;
+            showStep(0);
+            // Remove all highlights
+            document.querySelectorAll('.actor-highlight').forEach(h => h.classList.remove('active'));
+        }
+
+        // Event listeners
+        prevBtn.addEventListener('click', prevStep);
+        nextBtn.addEventListener('click', nextStep);
+        resetBtn.addEventListener('click', reset);
+
+        playBtn.addEventListener('click', () => {
+            if (isPlaying) {
+                stopPlay();
+            } else {
+                startPlay();
+            }
+        });
+
+        // Keyboard controls
+        document.addEventListener('keydown', (e) => {
+            switch(e.key) {
+                case 'ArrowLeft':
+                    prevStep();
+                    break;
+                case 'ArrowRight':
+                    nextStep();
+                    break;
+                case ' ':
+                    e.preventDefault();
+                    if (isPlaying) {
+                        stopPlay();
+                    } else {
+                        startPlay();
+                    }
+                    break;
+                case 'Escape':
+                    reset();
+                    break;
+            }
+        });
+
+        // Initialize
+        showStep(0);
+    </script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+.favorites {
+  padding: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.favorites h2 {
+  color: #2c3e50;
+  margin-bottom: 30px;
+  text-align: center;
+}
+
+.favorites-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+  padding: 20px 0;
+}
+
+.no-favorites {
+  text-align: center;
+  padding: 50px;
+  color: #7f8c8d;
+}
+
+.no-favorites p {
+  font-size: 1.1rem;
+  margin: 10px 0;
+}

@@ -1,0 +1,76 @@
+.movie-card {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  overflow: hidden;
+  transition: transform 0.2s;
+  margin-bottom: 20px;
+}
+
+.movie-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.movie-poster {
+  width: 100%;
+  height: 300px;
+  object-fit: cover;
+}
+
+.movie-info {
+  padding: 15px;
+}
+
+.movie-title {
+  font-size: 1.2rem;
+  font-weight: bold;
+  margin: 0 0 10px 0;
+  color: #333;
+}
+
+.movie-release-date {
+  color: #666;
+  font-size: 0.9rem;
+  margin: 5px 0;
+}
+
+.movie-rating {
+  color: #f39c12;
+  font-weight: bold;
+  margin: 5px 0;
+}
+
+.movie-overview {
+  color: #555;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  margin: 10px 0;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+
+.favorite-btn {
+  background: #e74c3c;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: background-color 0.2s;
+}
+
+.favorite-btn:hover {
+  background: #c0392b;
+}
+
+.favorite-btn.favorited {
+  background: #27ae60;
+}
+
+.favorite-btn.favorited:hover {
+  background: #229954;
+}

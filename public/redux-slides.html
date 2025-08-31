@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Redux Toolkit - Explication Complète</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            overflow: hidden;
+        }
+
+        .presentation {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            transition: transform 0.3s ease;
+        }
+
+        .slide {
+            min-width: 100vw;
+            height: 100vh;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: white;
+            margin-right: 20px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .slide h1 {
+            font-size: 3rem;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .slide h2 {
+            font-size: 2.5rem;
+            color: #3498db;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .slide h3 {
+            font-size: 1.8rem;
+            color: #e74c3c;
+            margin-bottom: 20px;
+        }
+
+        .slide p {
+            font-size: 1.3rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            text-align: justify;
+            max-width: 800px;
+        }
+
+        .slide ul {
+            font-size: 1.2rem;
+            line-height: 1.8;
+            max-width: 900px;
+            margin-bottom: 20px;
+        }
+
+        .slide li {
+            margin-bottom: 10px;
+            padding-left: 10px;
+        }
+
+        .code-block {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 1rem;
+            max-width: 90%;
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+
+        .file-structure {
+            background: #34495e;
+            color: #ecf0f1;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 1.1rem;
+            margin: 20px 0;
+            white-space: pre;
+        }
+
+        .navigation {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 20px;
+            z-index: 1000;
+        }
+
+        .nav-btn {
+            padding: 15px 25px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+        }
+
+        .nav-btn:hover {
+            background: #2980b9;
+            transform: scale(1.05);
+        }
+
+        .nav-btn:disabled {
+            background: #95a5a6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .slide-counter {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 1.1rem;
+        }
+
+        .highlight {
+            background: linear-gradient(120deg, #f39c12 0%, #f1c40f 100%);
+            padding: 2px 8px;
+            border-radius: 4px;
+            color: white;
+            font-weight: bold;
+        }
+
+        .redux-flow {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        .flow-item {
+            background: #3498db;
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 10px;
+            text-align: center;
+            min-width: 150px;
+        }
+
+        .arrow {
+            font-size: 2rem;
+            color: #e74c3c;
+            margin: 0 20px;
+        }
+
+        @media (max-width: 768px) {
+            .slide {
+                padding: 20px;
+            }
+            
+            .slide h1 {
+                font-size: 2rem;
+            }
+            
+            .slide h2 {
+                font-size: 1.8rem;
+            }
+            
+            .slide p, .slide ul {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="slide-counter">
+        <span id="currentSlide">1</span> / <span id="totalSlides">12</span>
+    </div>
+
+    <div class="presentation" id="presentation">
+        <!-- Slide 1: Titre -->
+        <div class="slide">
+            <h1>🎬 Redux Toolkit</h1>
+            <h2>Application de Liste de Films</h2>
+            <p>Une explication complète de l'architecture Redux moderne</p>
+            <div class="redux-flow">
+                <div class="flow-item">UI/React</div>
+                <div class="arrow">→</div>
+                <div class="flow-item">Actions</div>
+                <div class="arrow">→</div>
+                <div class="flow-item">Store</div>
+                <div class="arrow">→</div>
+                <div class="flow-item">Reducers</div>
+            </div>
+            <p><strong>Par:</strong> Zied - GoMyCode Djerba</p>
+        </div>
+
+        <!-- Slide 2: Qu'est-ce que Redux -->
+        <div class="slide">
+            <h2>🤔 Qu'est-ce que Redux ?</h2>
+            <ul>
+                <li><strong>Gestionnaire d'état centralisé</strong> pour les applications JavaScript</li>
+                <li><strong>Prévisible</strong> - Les changements d'état suivent des règles strictes</li>
+                <li><strong>Débogage facile</strong> - Traçabilité complète des actions</li>
+                <li><strong>Testable</strong> - Fonctions pures et logique séparée</li>
+            </ul>
+
+            <div class="code-block">
+// Principe fondamental de Redux
+const nouvelEtat = reducer(ancienEtat, action)
+            </div>
+
+            <p><span class="highlight">Redux classique</span> avec switch/case - Simple et facile à comprendre !</p>
+        </div>
+
+        <!-- Slide 3: Structure du Projet -->
+        <div class="slide">
+            <h2>📁 Structure du Projet Redux</h2>
+            <div class="file-structure">src/redux/
+├── constants/
+│   └── movieConstants.js     # Types d'actions, état initial
+├── actions/
+│   └── movieActions.js       # Créateurs d'actions + thunks
+├── reducers/
+│   └── movieReducer.js       # Logique de réduction
+├── selectors/
+│   └── movieSelectors.js     # Sélecteurs d'état
+├── store.js                  # Configuration du store
+└── index.js                  # Exports centralisés</div>
+            
+            <p>Cette structure suit les <span class="highlight">meilleures pratiques Redux</span> en séparant les responsabilités.</p>
+        </div>
+
+        <!-- Slide 4: Constants -->
+        <div class="slide">
+            <h2>🔧 Constants (Constantes)</h2>
+            <h3>Rôle: Centraliser toutes les constantes</h3>
+            
+            <div class="code-block">
+// movieConstants.js
+export const MOVIE_ACTION_TYPES = {
+  FETCH_MOVIES_REQUEST: 'FETCH_MOVIES_REQUEST',
+  FETCH_MOVIES_SUCCESS: 'FETCH_MOVIES_SUCCESS',
+  FETCH_MOVIES_FAILURE: 'FETCH_MOVIES_FAILURE',
+  SET_SEARCH_QUERY: 'SET_SEARCH_QUERY',
+  ADD_TO_FAVORITES: 'ADD_TO_FAVORITES',
+  REMOVE_FROM_FAVORITES: 'REMOVE_FROM_FAVORITES',
+};
+
+export const INITIAL_STATE = {
+  movies: [],
+  loading: false,
+  error: null,
+  favorites: [],
+};
+            </div>
+
+            <ul>
+                <li>✅ <strong>Évite les erreurs de frappe</strong></li>
+                <li>✅ <strong>Centralise la configuration</strong></li>
+                <li>✅ <strong>Noms simples et clairs</strong></li>
+            </ul>
+        </div>
+
+        <!-- Slide 5: Actions -->
+        <div class="slide">
+            <h2>⚡ Actions</h2>
+            <h3>Rôle: Décrire "ce qui s'est passé"</h3>
+            
+            <div class="code-block">
+// Actions synchrones - simples objets
+export const setSearchQuery = (query) => ({
+  type: MOVIE_ACTION_TYPES.SET_SEARCH_QUERY,
+  payload: query
+});
+
+// Action asynchrone avec redux-thunk
+export const fetchMovies = (searchQuery = 'popular') => {
+  return async (dispatch) => {
+    dispatch({ type: MOVIE_ACTION_TYPES.FETCH_MOVIES_REQUEST });
+    
+    try {
+      const response = await fetch(endpoint);
+      const data = await response.json();
+      dispatch({
+        type: MOVIE_ACTION_TYPES.FETCH_MOVIES_SUCCESS,
+        payload: data.results
+      });
+    } catch (error) {
+      dispatch({
+        type: MOVIE_ACTION_TYPES.FETCH_MOVIES_FAILURE,
+        payload: error.message
+      });
+    }
+  };
+};
+            </div>
+
+            <ul>
+                <li><span class="highlight">Actions synchrones</span> - Objets simples</li>
+                <li><span class="highlight">Thunks</span> - Fonctions qui retournent des fonctions</li>
+            </ul>
+        </div>
+
+        <!-- Slide 6: Reducers -->
+        <div class="slide">
+            <h2>🔄 Reducers</h2>
+            <h3>Rôle: Définir "comment l'état change"</h3>
+            
+            <div class="code-block">
+const movieReducer = (state = INITIAL_STATE, action) => {
+  switch (action.type) {
+    case MOVIE_ACTION_TYPES.FETCH_MOVIES_REQUEST:
+      return {
+        ...state,
+        loading: true,
+        error: null
+      };
+
+    case MOVIE_ACTION_TYPES.FETCH_MOVIES_SUCCESS:
+      return {
+        ...state,
+        loading: false,
+        movies: action.payload
+      };
+
+    case MOVIE_ACTION_TYPES.ADD_TO_FAVORITES:
+      const exists = state.favorites.find(fav => fav.id === action.payload.id);
+      if (exists) return state;
+      
+      return {
+        ...state,
+        favorites: [...state.favorites, action.payload]
+      };
+
+    default:
+      return state;
+  }
+};
+            </div>
+
+            <p><span class="highlight">Switch/case classique</span> - Simple et facile à comprendre !</p>
+        </div>
+
+        <!-- Slide 7: Store -->
+        <div class="slide">
+            <h2>🏪 Store</h2>
+            <h3>Rôle: Point central de vérité</h3>
+            
+            <div class="code-block">
+import { legacy_createStore as createStore, combineReducers, 
+         applyMiddleware, compose } from 'redux';
+import {thunk} from 'redux-thunk';
+import movieReducer from './reducers/movieReducer';
+
+// Combiner les reducers
+const rootReducer = combineReducers({
+  movies: movieReducer,
+});
+
+// Configuration Redux DevTools
+const composeEnhancers = 
+  window.__REDUX_DEVTOOLS_EXTENSION_COMPOSE__ || compose;
+
+// Créer le store
+export const store = createStore(
+  rootReducer,
+  composeEnhancers(applyMiddleware(thunk))
+);
+            </div>
+
+            <ul>
+                <li>🏬 <strong>État global</strong> de l'application</li>
+                <li>🔧 <strong>Thunk middleware</strong> pour les actions async</li>
+                <li>🛠️ <strong>DevTools</strong> pour le débogage</li>
+            </ul>
+        </div>
+
+        <!-- Slide 8: Selectors -->
+        <div class="slide">
+            <h2>🎯 Selectors (Sélecteurs)</h2>
+            <h3>Rôle: Extraire des données du state</h3>
+            
+            <div class="code-block">
+// Sélecteurs simples
+export const selectMovies = (state) => state.movies.movies;
+export const selectLoading = (state) => state.movies.loading;
+export const selectFavorites = (state) => state.movies.favorites;
+
+// Sélecteurs calculés
+export const selectIsFavorite = (state, movieId) => 
+  state.movies.favorites.some(movie => movie.id === movieId);
+
+export const selectFavoriteCount = (state) => 
+  state.movies.favorites.length;
+            </div>
+
+            <ul>
+                <li>🎯 <strong>Encapsulent l'accès au state</strong></li>
+                <li>⚡ <strong>Peuvent être mémorisés</strong> pour les performances</li>
+                <li>🔄 <strong>Réutilisables</strong> dans plusieurs composants</li>
+            </ul>
+        </div>
+
+        <!-- Slide 9: Connexion React -->
+        <div class="slide">
+            <h2>⚛️ Connexion avec React</h2>
+            
+            <div class="code-block">
+// Dans index.js - Provider
+import { Provider } from 'react-redux';
+import { store } from './redux/store';
+
+root.render(
+  &lt;Provider store={store}&gt;
+    &lt;App /&gt;
+  &lt;/Provider&gt;
+);
+
+// Dans un composant - Hooks
+import { useSelector, useDispatch } from 'react-redux';
+
+const MovieCard = ({ movie }) => {
+  const dispatch = useDispatch();
+  const favorites = useSelector(selectFavorites);
+  
+  const handleAddFavorite = () => {
+    dispatch(addToFavorites(movie));
+  };
+};
+            </div>
+
+            <ul>
+                <li><span class="highlight">Provider</span> - Rend le store accessible</li>
+                <li><span class="highlight">useSelector</span> - Lit les données du state</li>
+                <li><span class="highlight">useDispatch</span> - Envoie des actions</li>
+            </ul>
+        </div>
+
+        <!-- Slide 10: Flux Redux -->
+        <div class="slide">
+            <h2>🔄 Flux de Données Redux</h2>
+            
+            <div class="redux-flow">
+                <div class="flow-item">1. Utilisateur clique</div>
+                <div class="arrow">→</div>
+                <div class="flow-item">2. dispatch(action)</div>
+                <div class="arrow">→</div>
+                <div class="flow-item">3. Reducer traite</div>
+                <div class="arrow">→</div>
+                <div class="flow-item">4. State mis à jour</div>
+                <div class="arrow">→</div>
+                <div class="flow-item">5. UI re-render</div>
+            </div>
+
+            <div class="code-block">
+// Exemple: Ajouter aux favoris
+1. Clic bouton "❤️" 
+   → dispatch(addToFavorites(movie))
+2. Reducer ajoute le film à state.favorites
+3. useSelector(selectFavorites) retourne la nouvelle liste
+4. Composant se re-rend avec le nouveau state
+            </div>
+
+            <p><span class="highlight">Flux unidirectionnel</span> - Prévisible et déboguable</p>
+            
+            <div style="text-align: center; margin-top: 30px;">
+                <a href="/redux-sequence-diagram.html" style="background: #e74c3c; color: white; padding: 15px 30px; text-decoration: none; border-radius: 50px; font-weight: bold; margin: 0 10px;">
+                    📊 Diagramme Détaillé
+                </a>
+                <a href="/redux-visual-sequence.html" style="background: #27ae60; color: white; padding: 15px 30px; text-decoration: none; border-radius: 50px; font-weight: bold; margin: 0 10px;">
+                    🎬 Schéma Visuel Interactif
+                </a>
+            </div>
+        </div>
+
+        <!-- Slide 11: Async avec Thunks -->
+        <div class="slide">
+            <h2>⏱️ Gestion Asynchrone avec Redux-Thunk</h2>
+            <h3>Actions qui retournent des fonctions</h3>
+            
+            <div class="code-block">
+export const fetchMovies = (searchQuery) => {
+  return async (dispatch) => {
+    // 1. Démarrer le chargement
+    dispatch({ type: 'FETCH_MOVIES_REQUEST' });
+    
+    try {
+      // 2. Appel API
+      const response = await fetch(API_ENDPOINT + searchQuery);
+      const data = await response.json();
+      
+      // 3. Succès
+      dispatch({ 
+        type: 'FETCH_MOVIES_SUCCESS', 
+        payload: data.results 
+      });
+      
+    } catch (error) {
+      // 4. Erreur
+      dispatch({ 
+        type: 'FETCH_MOVIES_FAILURE', 
+        payload: error.message 
+      });
+    }
+  };
+};
+
+// Usage: dispatch(fetchMovies('batman'));
+            </div>
+
+            <ul>
+                <li>🔄 <strong>3 états manuels</strong>: request, success, failure</li>
+                <li>🎯 <strong>Contrôle total</strong> sur chaque étape</li>
+                <li>⚡ <strong>Simple à comprendre</strong> - juste des fonctions !</li>
+            </ul>
+        </div>
+
+        <!-- Slide 12: Avantages -->
+        <div class="slide">
+            <h2>✨ Avantages de cette Architecture</h2>
+            
+            <div class="redux-flow">
+                <div class="flow-item">🧹 Code Propre</div>
+                <div class="flow-item">🔍 Débogage Facile</div>
+                <div class="flow-item">🧪 Testable</div>
+                <div class="flow-item">📈 Scalable</div>
+            </div>
+
+            <ul>
+                <li><strong>Séparation des responsabilités</strong> - Chaque fichier a un rôle précis</li>
+                <li><strong>Redux DevTools</strong> - Time travel debugging</li>
+                <li><strong>Tests unitaires</strong> - Actions et reducers facilement testables</li>
+                <li><strong>Maintenance</strong> - Structure claire pour les équipes</li>
+                <li><strong>Réutilisabilité</strong> - Selectors et actions réutilisables</li>
+                <li><strong>Performance</strong> - Re-renders optimisés</li>
+            </ul>
+
+            <div class="code-block">
+// Exemple de test simple
+const initialState = { movies: [], loading: false };
+const action = { type: 'movies/fetchMovies/pending' };
+const newState = movieReducer(initialState, action);
+
+expect(newState.loading).toBe(true);
+            </div>
+        </div>
+    </div>
+
+    <div class="navigation">
+        <button class="nav-btn" id="prevBtn" onclick="previousSlide()">⬅️ Précédent</button>
+        <button class="nav-btn" id="nextBtn" onclick="nextSlide()">Suivant ➡️</button>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        
+        document.getElementById('totalSlides').textContent = totalSlides;
+        
+        function updateSlide() {
+            const presentation = document.getElementById('presentation');
+            presentation.style.transform = `translateX(-${currentSlide * 100}vw)`;
+            
+            document.getElementById('currentSlide').textContent = currentSlide + 1;
+            document.getElementById('prevBtn').disabled = currentSlide === 0;
+            document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1;
+        }
+        
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1) {
+                currentSlide++;
+                updateSlide();
+            }
+        }
+        
+        function previousSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updateSlide();
+            }
+        }
+        
+        // Navigation au clavier
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') nextSlide();
+            if (e.key === 'ArrowLeft') previousSlide();
+        });
+        
+        // Initialisation
+        updateSlide();
+    </script>
+</body>
+</html>
